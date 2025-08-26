@@ -2,7 +2,7 @@ import re
 import unicodedata
 
 # wt markers
-_MARKER_PREFIXES = set("▄▂▃▅◐◘◌␗")
+_MARKER_PREFIXES = set("▄␗▀▂◄◔◊▅▃◌◘◐␠○◗⋠␙◡◢")
 
 _UNICODE_SPACES = re.compile(r"[\u00A0\u1680\u180E\u2000-\u200A\u202F\u205F\u3000\uFEFF]")
 

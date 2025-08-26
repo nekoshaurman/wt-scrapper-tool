@@ -16,7 +16,7 @@ vehicle_subtype_to_type_dict = {
 }
 
 # Use to get all new datas and images (check main)
-FULL_UPDATE = False
+FULL_UPDATE = True
 
 # api url
 BASE_URL = "https://www.wtvehiclesapi.sgambe.serv00.net/api/vehicles?page={}"
@@ -121,6 +121,8 @@ def get_data_from_page_json():
     country_dict = {}
     names_dict = {}
 
+    counter = 0
+
     for filename in os.listdir(API_DATA):
         file_path = os.path.join(API_DATA, filename)
         with open(file_path, "r", encoding="utf-8") as f:
@@ -131,11 +133,15 @@ def get_data_from_page_json():
                 continue
 
             for vehicle in data:
+                counter += 1
+
                 if vehicle.get("vehicle_type") in vehicle_subtype_to_type_dict["ship"]:
                     print(f"Skipped vehicle {vehicle.get('identifier')}, {vehicle.get('vehicle_type')}, {filename}")
                     continue
 
                 identifier = vehicle.get("identifier")
+
+                print(f"{counter}. {identifier}")
 
                 name = parsing_wiki.get_vehicle_name(identifier)
                 if name == "No page":
@@ -143,6 +149,7 @@ def get_data_from_page_json():
                     print("=====================")
                     continue
 
+                name_without_nomralize = name
                 name = name_normalize.clean_unit_name(name)
 
                 vehicle_subtype = vehicle.get("vehicle_type")  # That was subtype, like bomber, fighter etg
@@ -160,7 +167,7 @@ def get_data_from_page_json():
                 on_marketplace = vehicle.get("on_marketplace")
                 squadron_vehicle = vehicle.get("squadron_vehicle")
 
-                names_dict[identifier] = name
+                names_dict[identifier] = name_without_nomralize
 
                 images = vehicle.get("images")
                 image_url = images.get("image")
@@ -188,6 +195,7 @@ def get_data_from_page_json():
 
                 country_dict[country].append({
                     "identifier": identifier,
+                    "country": country,
                     "name": name,
                     "vehicle_type": vehicle_type,
                     "vehicle_subtype": vehicle_subtype,
@@ -295,6 +303,8 @@ def update_data_from_page_json():
                 print(f"Broken vehicle with identifier {identifier}")
                 print("=====================")
                 continue
+
+            name_without_nomralize = name
             name = name_normalize.clean_unit_name(name)
 
             country = vehicle.get("country")
@@ -332,7 +342,7 @@ def update_data_from_page_json():
             arr.append(new_item)
             save_dict_to_json(country_file, arr)
 
-            names_dict.setdefault(identifier, name)
+            names_dict.setdefault(identifier, name_without_nomralize)
 
             print(f"New vehicle: {name}")
             print("=====================")
@@ -343,6 +353,8 @@ def update_data_from_page_json():
 
 if __name__ == "__main__":
     get_pages_from_api_json()
+
+    # names.json is dictionary of all added vehicles and uses to find bad symbols
 
     if FULL_UPDATE:
         # Update all files with new info
